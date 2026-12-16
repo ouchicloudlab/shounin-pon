@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>判野ぽんの「承認、ぽん！」｜おかしな書類を見つけるゲーム</title>
+<meta name="description" content="お弁当600個、8月32日の会、時給が拍手の求人。AIの社長見習い「判野ぽん」の机に届く12枚の書類から、おかしな行を見つけて差し戻す無料ゲーム。1回1〜2分、スマホ・PC対応。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ほしあかり工房">
+<meta property="og:title" content="判野ぽんの「承認、ぽん！」">
+<meta property="og:description" content="お弁当600個、承認しますか？ 12枚の書類から、おかしな行を見つけて差し戻すゲーム。1回1〜2分、無料。">
+<meta property="og:url" content="https://ouchicloudlab.github.io/shounin-pon/">
+<meta property="og:image" content="https://ouchicloudlab.github.io/shounin-pon/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="書類「お弁当の注文」の、食べる人6人・お弁当600個の行に赤い印。となりで判野ぽんがおどろいている">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ouchicloudlab.github.io/shounin-pon/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M5 2h6l1 8H4z%22 fill=%22%234a2f4d%22/%3E%3Cpath d=%22M3 10h10v4H3z%22 fill=%22%23e8432e%22/%3E%3C/svg%3E">
+<style>
+:root{--wall:#ffe3d6;--ink:#3a2740;--paper:#fffcf6;--red:#d8301f;--navy:#2f3a70;--desk:#c98556;--dim:#7a5560;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#f3d3c4}
+body{font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-weight:700;color:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #2f7de0;outline-offset:2px}
+[hidden]{display:none!important}
+#app{position:relative;height:100vh;height:100dvh;max-width:460px;margin:0 auto;background:var(--wall);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#hud{display:flex;align-items:center;gap:10px;padding:10px 14px 0;font-size:15px;z-index:3}
+#bar{flex:1;height:16px;border-radius:8px;background:#5a2a3c;overflow:hidden}
+#fill{height:100%;width:100%;background:var(--red);transform-origin:left}
+#app.low #fill{background:#f2a13c}
+#snd{width:54px;white-space:nowrap;flex:none;height:44px;margin:-8px -8px -8px 0;font-size:13px;color:var(--dim)}
+#pon{display:block;width:100%;flex:1 1 130px;min-height:96px}
+#paper{position:relative;z-index:2;margin:-4px 14px 0;padding:10px 10px 12px;background:var(--paper);border:3px solid var(--ink);border-radius:6px}
+#paper h2{font-size:21px;text-align:center;padding:2px 0 8px}
+#paper.in{animation:in .22s ease-out}
+#paper.ok{animation:ok .25s .6s ease-in forwards}
+#paper.back{animation:back .25s .9s ease-in forwards}
+@keyframes in{from{transform:translateY(50px);opacity:0}}
+@keyframes ok{to{transform:translateX(115%)}}
+@keyframes back{to{transform:translateX(-115%) rotate(-5deg)}}
+.row{display:flex;align-items:center;width:100%;min-height:52px;padding:4px 10px;text-align:left;border-top:2px solid #e6d6cf;border-radius:0}
+.row span{flex:0 0 37%;font-size:15px;color:var(--dim)}
+.row b{flex:1;font-size:19px;line-height:1.25}
+.row:active{background:#ffe9c9}
+.row.mark{background:#ffd9d2;box-shadow:inset 0 0 0 3px var(--red)}
+.row.miss{background:#ece6ea;box-shadow:inset 0 0 0 3px #a895a4}
+.row.miss b{text-decoration:line-through;text-decoration-thickness:2px}
+#seal{position:absolute;right:8px;bottom:8px;width:112px;height:112px;border:8px solid var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;font-size:31px;background:rgba(255,252,246,.88);transform:rotate(-9deg);animation:seal .14s ease-in;pointer-events:none}
+#seal.sq{border-radius:10px;width:132px;height:64px;font-size:26px;border-width:6px}
+#seal.up{bottom:auto;top:-46px;width:96px;height:96px;font-size:27px}
+@keyframes seal{from{transform:rotate(-9deg) scale(2);opacity:0}}
+#foot{position:relative;margin-top:14px;padding:12px 14px 16px;background:var(--desk);border-top:5px solid #4d2a26;height:162px;flex:none;display:flex;flex-direction:column;justify-content:center}
+#stamp{width:100%;min-height:84px;border-radius:18px;background:var(--red);color:#fff;font-size:27px;border-bottom:8px solid #8f1d18}
+#stamp small{display:block;font-size:14px;margin-top:2px}
+#stamp:active{border-bottom-width:2px;transform:translateY(6px)}
+#say{min-height:84px;max-height:100%;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;width:100%;text-align:left;display:block}
+#say em{font-style:normal;color:var(--red)}
+#say i{display:block;font-style:normal;font-size:14px;color:var(--dim);text-align:right;margin-top:4px}
+.scr{position:absolute;inset:0;z-index:5;background:var(--wall);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
+.scr h1{font-size:40px;line-height:1.15;color:#b92b2c;text-align:center}
+.scr h1 small{display:block;font-size:17px;color:var(--ink);margin-bottom:4px}
+.scr canvas{display:block;width:100%;flex:1 1 170px;min-height:120px}
+.how{width:100%;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:12px 16px;font-size:17px;line-height:1.65}
+.how em{font-style:normal;color:var(--red)}
+.big{width:100%;min-height:68px;border-radius:18px;background:var(--red);color:#fff;font-size:24px;border-bottom:7px solid #8f1d18;flex:none}
+.note{font-size:13px;color:var(--dim);text-align:center;line-height:1.6}
+#res{width:100%;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:12px 16px;text-align:center}
+#res .rk{font-size:30px;color:#b92b2c;line-height:1.25}
+#res .nt{font-size:15px;margin-top:2px}
+#res .ct{font-size:19px;margin-top:8px}
+#res .ws{margin-top:8px;padding-top:8px;border-top:2px solid #e6d6cf;font-size:16px;line-height:1.5}
+#res .ws small{display:block;color:var(--dim);font-size:13px}
+.two{display:flex;gap:10px;width:100%;flex:none}
+.two button{flex:1;min-height:52px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;font-size:16px}
+#links{font-size:14px;width:100%;text-align:center}
+#links a{color:var(--navy);display:inline-block;padding:9px 6px}
+#shot{position:absolute;inset:0;z-index:9;background:rgba(40,22,36,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:#fff}
+#shot img{max-width:100%;max-height:68vh;border-radius:8px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+#shot button{min-height:52px;padding:0 28px;border-radius:14px;background:#fffcf6;color:var(--ink)}
+@media (max-height:600px){.row{min-height:46px}#foot{height:146px;margin-top:8px;padding:8px 14px 10px}#paper h2{font-size:19px;padding-bottom:4px}.scr h1{font-size:33px}.scr{gap:7px}.how{font-size:15px;padding:8px 14px}}
+@media (prefers-reduced-motion:reduce){#paper.in,#seal{animation:none}}
+@media (max-width:345px){#links{font-size:13px}#links a{padding:5px 4px}#res{padding:8px 10px}.big{min-height:60px}#say{font-size:14.5px;padding:8px 12px}.row span{flex-basis:32%;font-size:14px}.row b{font-size:17px}.row{padding:4px 6px}.two button{font-size:14px}}
+#txt{width:100%;white-space:pre-line;font-size:14px;line-height:1.5;background:var(--paper);padding:8px 12px;user-select:text;-webkit-user-select:text}
+</style>
+</head>
+<body>
+<main id="app">
+  <div id="hud"><span>やる気</span><div id="bar" role="img" aria-label="やる気メーター"><div id="fill"></div></div><span id="cnt">1/12</span><button id="snd" type="button">音あり</button></div>
+  <canvas id="pon" aria-hidden="true"></canvas>
+  <section id="paper" aria-live="polite"><h2 id="ttl"></h2><div id="rows"></div></section>
+  <div id="foot"><button id="stamp" type="button">承認、ぽん！<small>おかしな所がなければ押す</small></button><button id="say" type="button" hidden></button></div>
+
+  <section class="scr" id="title">
+    <h1><small>判野ぽんの</small>承認、ぽん！</h1>
+    <canvas id="ponT" aria-hidden="true"></canvas>
+    <div class="how">机に、書類が12枚届きます。<br>おかしな行は、<em>その行をタップ</em>。<br>問題なければ、下の<em>ハンコ</em>を押す。<br>やる気がなくなると、終わりです。</div>
+    <button class="big" id="start" type="button">はじめる</button>
+    <p class="note">判野ぽんは、AIの社長見習いです。<br>書類はすべて作り話です。制作：ほしあかり工房</p>
+  </section>
+
+  <section class="scr" id="end" hidden>
+    <canvas id="ponE" aria-hidden="true"></canvas>
+    <div id="res"></div>
+    <button class="big" id="again" type="button">もう一回</button>
+    <div class="two"><button id="save" type="button">画像を保存</button><button id="copy" type="button">結果の文をコピー</button></div>
+    <p id="txt" hidden></p>
+    <p id="links" hidden></p>
+  </section>
+  <div id="shot" hidden><img id="img" alt="結果の画像"><p>画像を長押しすると保存できます</p><button id="dl" type="button">ファイルに保存</button><button id="close" type="button">とじる</button></div>
+</main>
+<script>/* js/char.js */
+// VTuber社の自作コード（character/core.js・designs.js、2026-12-16 時点）の写し。元を直したら写し直す。画像生成AI・他者の素材は不使用。
+// VTuber社 描画エンジン（Canvas 2D）。絵の素材・画像生成AIは一切使わず、全部コードで描く。
+// 点を写す関数 f を通してパスを描くので、頭の向き・髪の揺れを「絵の変形」として表現できる。
+'use strict';
+const _pc = new Map();
+function parse(s) {
+  if (_pc.has(s)) return _pc.get(s);
+  const out = [];
+  for (const m of s.matchAll(/([MLCQZ])([^MLCQZ]*)/g)) out.push([m[1], (m[2].match(/-?\d*\.?\d+/g) || []).map(Number)]);
+  _pc.set(s, out); return out;
+}
+const ID = (x, y) => [x, y];
+function trace(c, s, f = ID) {
+  c.beginPath();
+  for (const [k, n] of parse(s)) {
+    const p = []; for (let i = 0; i < n.length; i += 2) p.push(...f(n[i], n[i + 1]));
+    if (k === 'M') c.moveTo(...p); else if (k === 'L') c.lineTo(...p);
+    else if (k === 'C') c.bezierCurveTo(...p); else if (k === 'Q') c.quadraticCurveTo(...p); else c.closePath();
+  }
+}
+// 塗り → 中の影・模様（クリップ内）→ 線 の順で1つの部品を描く
+function part(c, s, o) {
+  const f = o.f || ID; c.lineJoin = 'round'; c.lineCap = 'round';
+  trace(c, s, f);
+  if (o.fill) { c.fillStyle = o.fill; c.fill(); }
+  if (o.inner) { c.save(); c.clip(); o.inner(c, f); c.restore(); trace(c, s, f); }
+  if (o.line) { c.strokeStyle = o.line; c.lineWidth = o.lw || 4; c.stroke(); }
+}
+function fillP(c, s, col, f, a = 1) { c.save(); c.globalAlpha *= a; trace(c, s, f); c.fillStyle = col; c.fill(); c.restore(); }
+function lineP(c, s, col, w, f) { trace(c, s, f); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
+// 入り抜きのある線（両端が細い）
+function inkLine(c, x0, y0, cx, cy, x1, y1, w, col, f = ID) {
+  const L = [], R = [], n = 16;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+    let dx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), dy = 2 * u * (cy - y0) + 2 * t * (y1 - cy); const l = Math.hypot(dx, dy) || 1;
+    const h = w * Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * t)), 0.8) / 2;
+    L.push(f(x - dy / l * h, y + dx / l * h)); R.push(f(x + dy / l * h, y - dx / l * h));
+  }
+  c.beginPath(); c.moveTo(...L[0]); for (const p of L) c.lineTo(...p); for (const p of R.reverse()) c.lineTo(...p); c.closePath(); c.fillStyle = col; c.fill();
+}
+const grad = (c, y0, y1, ...st) => { const g = c.createLinearGradient(0, y0, 0, y1); st.forEach(([p, k]) => g.addColorStop(p, k)); return g; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+// 頭の向き ax, ay（-1〜1、約20度）。中央ほど大きく動く＝丸みが出る
+const headF = (p, d) => (x, y) => {
+  const k = Math.sqrt(Math.max(0, 1 - 0.8 * Math.min(1, (x / 185) ** 2))), m = Math.sqrt(Math.max(0, 1 - 0.7 * Math.min(1, (y / 215) ** 2)));
+  return [x * (1 - 0.05 * p.ax * p.ax) + p.ax * d * k, y + p.ay * d * 0.8 * m];
+};
+// 毛先ほど大きく揺れる変形
+const swayF = (base, y0, len, sw) => (x, y) => { const t = clamp((y - y0) / len, 0, 1.4); const q = base(x, y); return [q[0] + sw * Math.pow(t, 1.6), q[1] - Math.abs(sw) * 0.12 * t * t]; };
+
+const DEF = { ax: 0, ay: 0, az: 0, bx: 0, bz: 0, breath: 0, eyeL: 1, eyeR: 1, smile: 0, pupil: 1, gx: 0, gy: 0, browY: 0, browA: 0, blush: 0.35, sweat: 0, tear: 0, swirl: 0, spark: 0,
+  mO: 0, mW: 22, mF: 0.6, sw: 0, sw2: 0, hat: 0, gauge: 0.6, rA: -14, rB: -4, lA: 14, lB: 4, rH: 'relax', lH: 'relax', armFront: 1, prop: null, hop: 0 };
+
+// ---- 目 ----
+function eye(c, p, d, side) {
+  const open = side < 0 ? p.eyeR : p.eyeL, f0 = headF(p, 30), far = 1 - 0.10 * Math.max(0, p.ax * side);
+  const ex = side * 64, ey = 44, f = (x, y) => f0(ex + x * side * far, ey + y); // x>0 が外側
+  const E = d.eye, ink = E.ink;
+  if (p.swirl > 0.5) { // ぐるぐる目
+    c.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 5 + p.swirl * 3 * side, r = 4 + i * 0.42; const q = f(Math.cos(a) * r, Math.sin(a) * r * 1.05); i ? c.lineTo(...q) : c.moveTo(...q); }
+    c.strokeStyle = ink; c.lineWidth = 5; c.lineCap = 'round'; c.stroke(); return;
+  }
+  if (p.smile > 0.5) { // にっこり目
+    inkLine(c, -35, 14, 0, -34, 37, 12, 12, ink, f); inkLine(c, 30, 4, 40, 2, 46, -6, 6, ink, f); return;
+  }
+  if (open < 0.12) { // 閉じ目
+    inkLine(c, -33, 10, 2, 30, 37, 6, 11, ink, f); inkLine(c, 28, 12, 38, 14, 44, 18, 6, ink, f); inkLine(c, 10, 20, 14, 26, 16, 30, 4, ink, f); return;
+  }
+  const o = open, top = -38 * o + 8 * (1 - o), wide = `M-34,${6 - 4 * o} C-30,${top * 0.86} -12,${top} 6,${top} C26,${top} 38,${top * 0.5} 38,${2} C38,22 26,36 4,37 C-18,37 -32,24 -34,${6 - 4 * o} Z`;
+  part(c, wide, { f, fill: '#fffdfb', inner: () => {
+    const gx = p.gx * 9 * side, gy = p.gy * 7, s = p.pupil, w = 27 * s, h = 35 * s;
+    const el = (x, y, rx, ry, col, a = 1) => { const q = f(x + gx, y + gy); c.save(); c.globalAlpha = a; c.beginPath(); c.ellipse(q[0], q[1], Math.max(0.1, rx * far), Math.max(0.1, ry), 0, 0, 7); c.fillStyle = col; c.fill(); c.restore(); };
+    const q = f(2 + gx, 2 + gy), g = c.createLinearGradient(0, q[1] - h, 0, q[1] + h); E.iris.forEach(([a, k]) => g.addColorStop(a, k));
+    el(2, 2, w, h, E.rim); el(2, 2, w - 3.5, h - 3.5, g); el(2, 0, w * 0.43, h * 0.46, E.pupil);
+    // 瞳の下側の明るい三日月
+    c.save(); c.beginPath(); c.ellipse(q[0], q[1], (w - 6) * far, h - 6, 0, 0, 7); c.clip(); const r = f(2 + gx, 40 + gy); c.beginPath(); c.ellipse(r[0], r[1], w * 0.95, h * 0.52, 0, 0, 7); c.fillStyle = E.glow; c.globalAlpha = 0.75; c.fill(); c.restore();
+    if (d.seal) { c.save(); c.beginPath(); c.ellipse(q[0], q[1], w * 0.6 * far, h * 0.6, 0, 0, 7); c.strokeStyle = E.glow; c.globalAlpha = 0.8; c.lineWidth = 3; c.stroke(); c.restore(); }
+    const hl = (x, y, rx, ry) => { const z = f0(ex + x + p.gx * 5, ey + y + gy * 0.6); c.beginPath(); c.ellipse(z[0], z[1], rx, ry, -0.35, 0, 7); c.fillStyle = '#fff'; c.fill(); };
+    hl(-8, -13 * o, 8.5, 10.5); hl(11, 15, 4.5, 5);
+    if (p.spark > 0) { hl(12, -10, 5 * p.spark, 6 * p.spark); hl(-10, 16, 3.5 * p.spark, 4 * p.spark); }
+    fillP(c, `M-44,${top - 20} L50,${top - 20} L50,${top + 13} C26,${top + 9} -12,${top + 8} -44,${top + 22} Z`, E.shade, f, 0.45); // まぶたの影
+  } });
+  // 上まつげ（厚みのある形）と目尻のはね
+  fillP(c, `M-38,${9 - 3 * o} C-33,${top * 0.95 - 3} -14,${top - 8} 6,${top - 8} C30,${top - 8} 43,${top * 0.5} 50,${top * 0.12 - 4} C47,${top * 0.1 + 5} 44,${7} 39,${10} C38,${top * 0.35} 26,${top + 5} 5,${top + 4} C-13,${top + 4} -28,${top * 0.7} -38,${9 - 3 * o} Z`, ink, f);
+  inkLine(c, -14, 38, 6, 42, 26, 32, 3.6, ink, f);
+  inkLine(c, -20, top - 17, 6, top - 25, 32, top - 12, 3, E.lid, f);
+}
+// ---- 口 ----  mO:開き mW:半幅 mF:口角(-1〜1)
+function mouth(c, p, d) {
+  const f = headF(p, 30), y = 112, w = p.mW, k = p.mF;
+  if (p.mO < 0.06) {
+    if (p.cat) { inkLine(c, -w, y - 3, -w * 0.5, y + 13, 0, y, 4.6, d.ink, f); inkLine(c, 0, y, w * 0.5, y + 13, w, y - 3, 4.6, d.ink, f); }
+    else inkLine(c, -w, y - 5 * k, 0, y + 13 * k, w, y - 5 * k, 5, d.ink, f);
+    return;
+  }
+  const h = 40 * p.mO, s = `M${-w},${y - 6 * k} C${-w * 0.5},${y + 4 * k - 2} ${w * 0.5},${y + 4 * k - 2} ${w},${y - 6 * k} C${w * 1.02},${y + h * 0.62} ${w * 0.5},${y + h} 0,${y + h} C${-w * 0.5},${y + h} ${-w * 1.02},${y + h * 0.62} ${-w},${y - 6 * k} Z`;
+  part(c, s, { f, fill: '#8a2436', line: d.ink, lw: 4, inner: () => {
+    const q = f(0, y + h * 1.02); c.beginPath(); c.ellipse(q[0], q[1], w * 0.72, h * 0.46, 0, 0, 7); c.fillStyle = '#f5848a'; c.fill();
+    if (p.mO > 0.3) fillP(c, `M${-w},${y - 12} L${w},${y - 12} L${w * 0.8},${y + 5} C${w * 0.4},${y + 8} ${-w * 0.4},${y + 8} ${-w * 0.8},${y + 5} Z`, '#fff', f);
+  } });
+}
+function brow(c, p, d, side) {
+  const f0 = headF(p, 32), f = (x, y) => f0(side * (64 + x), -24 + y + p.browY * -13 + p.browA * 11 * (x / 26)); // browA>0 = 困り眉（内側が上がる）
+  c.save(); c.globalAlpha *= 0.9; inkLine(c, -26, 3, 2, -11, 28, 4, 8, d.brow, f); c.restore();
+}
+function face(c, p, d) {
+  const f = headF(p, 12), g = headF(p, 30);
+  part(c, 'M-138,-60 C-144,20 -132,78 -90,120 C-58,149 -24,166 0,167 C24,166 58,149 90,120 C132,78 144,20 138,-60 C120,-175 -120,-175 -138,-60 Z', { f, fill: d.skin, line: d.skinLine, lw: 4.5, inner: (c, f) => {
+    d.faceShade && d.faceShade(c, p); // 前髪の落ち影
+    fillP(c, 'M-160,40 C-130,96 -92,132 -40,158 L-60,190 L-170,120 Z', d.skinShade, f, 0.55);
+    for (const s of [-1, 1]) { const q = g(s * 92, 84), r = c.createRadialGradient(q[0], q[1], 2, q[0], q[1], 36); r.addColorStop(0, `rgba(255,112,110,${0.75 * p.blush})`); r.addColorStop(1, 'rgba(255,112,110,0)'); c.fillStyle = r; c.fillRect(q[0] - 40, q[1] - 40, 80, 80);
+      if (p.blush > 0.55) for (const k of [-10, 2, 14]) lineP(c, `M${s * 92 + k},78 L${s * 92 + k - 7},92`, 'rgba(226,78,84,.65)', 3, g); }
+  } });
+  inkLine(c, -2, 80, 4, 84, 2, 88, 5, d.skinLine, g);
+  eye(c, p, d, -1); eye(c, p, d, 1); mouth(c, p, d);
+  if (p.tear > 0) for (const s of [-1, 1]) { const q = g(s * 88, 84); c.beginPath(); c.ellipse(q[0], q[1], 9 * p.tear, 13 * p.tear, 0, 0, 7); c.fillStyle = 'rgba(150,212,255,.9)'; c.fill(); c.strokeStyle = '#5c9fd0'; c.lineWidth = 2.5; c.stroke(); }
+}
+function sweat(c, p) {
+  if (p.sweat <= 0) return; const f = headF(p, 34), y = -40 + 14 * p.sweat; c.save(); c.globalAlpha = Math.min(1, p.sweat * 1.4);
+  part(c, `M146,${y - 30} C134,${y - 6} 126,${y + 4} 128,${y + 18} C130,${y + 36} 160,${y + 36} 163,${y + 18} C165,${y + 4} 156,${y - 8} 146,${y - 30} Z`, { f, fill: '#a9dcff', line: '#4c8fc4', lw: 4 }); fillP(c, `M138,${y + 12} C138,${y + 22} 144,${y + 26} 148,${y + 26} C142,${y + 20} 142,${y + 16} 138,${y + 12} Z`, '#fff', f); c.restore();
+}
+// ---- 手 ---- 指をまとめて描き、外側にだけ線を出す。+y が指先の向き
+const HANDS = {
+  relax: [[-11, 2, -12, 26, 15], [0, 2, 0, 31, 15], [11, 2, 11, 27, 15]],
+  open: [[-13, 6, -27, 44, 13], [-4, 8, -9, 54, 13], [6, 8, 9, 53, 13], [14, 6, 25, 42, 13], [-16, -2, -40, 14, 14], [0, 2, 0, 16, 34]],
+  fist: [[-12, 8, -12, 22, 18], [0, 8, 0, 26, 18], [12, 8, 12, 22, 18], [-8, 10, 12, 12, 14]],
+  point: [[-9, 8, -9, 58, 14], [4, 8, 4, 22, 17], [15, 8, 15, 18, 15], [-4, 14, 14, 16, 13]],
+  peace: [[-9, 8, -20, 54, 14], [5, 8, 16, 55, 14], [12, 6, 13, 16, 16], [-4, 12, 12, 16, 14]],
+};
+function hand(c, x, y, ang, type, d, flip) {
+  const H = HANDS[type] || HANDS.relax; c.save(); c.translate(x, y); c.rotate(-ang); c.scale(flip, 1); c.lineCap = 'round';
+  for (const [k, col] of [[8, d.skinLine], [0, d.skin]]) { for (const [a, b, e, g, w] of H) { c.beginPath(); c.moveTo(a, b - 12); c.lineTo(e, g); c.strokeStyle = col; c.lineWidth = w + k; c.stroke(); } }
+  if (type === 'fist' || type === 'point') { c.strokeStyle = d.skinLine; c.lineWidth = 3; for (const x0 of type === 'fist' ? [-6, 6] : [9]) { c.beginPath(); c.moveTo(x0, 14); c.lineTo(x0, 26); c.stroke(); } }
+  c.restore();
+}
+// ---- 腕 ---- A:上腕 B:前腕の角度[度]。0=真下、正=外側ではなく画面右
+function arm(c, p, d, side) {
+  const A = (side < 0 ? p.rA : p.lA) * Math.PI / 180, B = (side < 0 ? p.rB : p.lB) * Math.PI / 180, type = side < 0 ? p.rH : p.lH, w = d.arm || { x: 104, y: 236, l1: 112, l2: 112, w0: 37, w1: 40, w2: 47 };
+  const sx = side * w.x, sy = w.y - p.breath * 2, ex = sx + Math.sin(A) * w.l1, ey = sy + Math.cos(A) * w.l1, hx = ex + Math.sin(B) * w.l2, hy = ey + Math.cos(B) * w.l2;
+  if (p.prop && p.propSide === side) p.prop(c, hx + Math.sin(B) * 20, hy + Math.cos(B) * 20, B);
+  hand(c, hx - Math.sin(B) * 2, hy - Math.cos(B) * 2, B, type, d, side);
+  // 袖：上腕と前腕を「先細りのカプセル」2つで描き、外側だけに線を出す（ひじが破綻しない）
+  const cap = (x0, y0, r0, x1, y1, r1, e, flat) => { const a = Math.atan2(y1 - y0, x1 - x0); c.moveTo(x0 + Math.cos(a + Math.PI / 2) * (r0 + e), y0 + Math.sin(a + Math.PI / 2) * (r0 + e));
+    c.arc(x0, y0, r0 + e, a + Math.PI / 2, a + Math.PI * 1.5);
+    if (flat) { const nx = Math.cos(a + Math.PI / 2), ny = Math.sin(a + Math.PI / 2), dx = Math.cos(a), dy = Math.sin(a); c.lineTo(x1 - nx * (r1 + e) + dx * e, y1 - ny * (r1 + e) + dy * e); c.quadraticCurveTo(x1 + dx * (9 + e), y1 + dy * (9 + e), x1 + nx * (r1 + e) + dx * e, y1 + ny * (r1 + e) + dy * e); }
+    else c.arc(x1, y1, r1 + e, a - Math.PI / 2, a + Math.PI / 2); c.closePath(); };
+  const both = e => { c.beginPath(); cap(sx, sy, w.w0, ex, ey, w.w1, e, 0); cap(ex, ey, w.w1, hx, hy, w.w2, e, 1); };
+  both(2.7); c.fillStyle = d.clothLine; c.fill(); both(-2.4); c.fillStyle = d.sleeve || d.cloth; c.fill();
+  const shade = (x0, y0, r0, x1, y1, r1) => { let nx = -(y1 - y0), ny = x1 - x0; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (nx > 0.15 || (Math.abs(nx) <= 0.15 && ny < 0)) { nx = -nx; ny = -ny; }
+    const ex0 = (x0 - x1) / l * r0, ey0 = (y0 - y1) / l * r0; c.beginPath(); c.moveTo(x0 + ex0 + nx * r0 * 2, y0 + ey0 + ny * r0 * 2); c.lineTo(x1 + nx * r1 * 2 - ex0, y1 + ny * r1 * 2 - ey0); c.lineTo(x1 + nx * r1 * .4 - ex0, y1 + ny * r1 * .4 - ey0); c.lineTo(x0 + ex0 + nx * r0 * .4, y0 + ey0 + ny * r0 * .4); c.closePath(); c.fillStyle = d.clothShade; c.fill(); };
+  const seg = (x0, y0, x1, y1, t0, t1, r, col, bow) => { const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0); c.save(); c.translate(x0, y0); c.rotate(a); c.beginPath(); c.moveTo(L * t0, -r); c.lineTo(L * t1, -r); c.quadraticCurveTo(L * t1 + bow, 0, L * t1, r); c.lineTo(L * t0, r); c.quadraticCurveTo(L * t0 + bow, 0, L * t0, -r); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = d.clothLine; c.lineWidth = 3.8; c.stroke(); c.restore(); };
+  // 上腕（影・腕章）
+  c.save(); c.beginPath(); cap(sx, sy, w.w0, ex, ey, w.w1, -2.4, 0); c.clip(); shade(sx, sy, w.w0, ex, ey, w.w1);
+  if (d.band && side > 0) { seg(sx, sy, ex, ey, 0.17, 0.57, 60, d.band.col, 6); c.save(); c.translate(lerp(sx, ex, 0.395), lerp(sy, ey, 0.395)); c.rotate(-A); c.fillStyle = d.band.ink; c.font = '800 22px "BIZ UDPGothic"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d.band.text, 0, 1); c.restore(); }
+  c.restore();
+  // 前腕は上腕の手前。側面と袖口だけに線を引く（ひじの丸みには引かない）
+  c.save(); c.beginPath(); cap(ex, ey, w.w1, hx, hy, w.w2, -2.4, 1); c.fillStyle = d.sleeve || d.cloth; c.fill(); c.clip(); shade(ex, ey, w.w1, hx, hy, w.w2); if (d.cuff) seg(ex, ey, hx, hy, 0.86, 1.12, 60, d.cuff, 9); c.restore();
+  { const a = Math.atan2(hy - ey, hx - ex), nx = Math.cos(a + Math.PI / 2), ny = Math.sin(a + Math.PI / 2), dx = Math.cos(a), dy = Math.sin(a); c.beginPath(); c.moveTo(ex - nx * w.w1, ey - ny * w.w1); c.lineTo(hx - nx * w.w2, hy - ny * w.w2); c.quadraticCurveTo(hx + dx * 9, hy + dy * 9, hx + nx * w.w2, hy + ny * w.w2); c.lineTo(ex + nx * w.w1, ey + ny * w.w1); c.strokeStyle = d.clothLine; c.lineWidth = 5; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); }
+}
+// ---- 全身 ----
+function drawChar(c, d, pp) {
+  const p = { ...DEF, ...pp }; c.save(); c.translate(0, -p.hop);
+  if (d.custom) { d.custom(c, p); c.restore(); return; }
+  d.legs(c, p);
+  c.translate(p.bx, 0); c.translate(0, 520); c.rotate(p.bz * Math.PI / 180); c.translate(0, -520);
+  const head = (fn) => { c.save(); c.translate(0, 175 - p.breath * 3); c.rotate(p.az * Math.PI / 180); c.translate(0, -175); fn(); c.restore(); };
+  head(() => d.backHair(c, p));
+  const behind = s => Math.abs(s < 0 ? p.rB : p.lB) < 0;
+  d.torso(c, p);
+  // 腕が顔の前に来るときは後で描く
+  const up = s => (s < 0 ? p.rFront : p.lFront);
+  for (const s of [-1, 1]) if (!up(s)) arm(c, p, d, s);
+  if (d.overArm) d.overArm(c, p);
+  head(() => { d.neckShade && d.neckShade(c, p); face(c, p, d); d.frontHair(c, p); brow(c, p, d, -1); brow(c, p, d, 1); d.hat && d.hat(c, p); sweat(c, p); });
+  for (const s of [-1, 1]) if (up(s)) arm(c, p, d, s);
+  c.restore();
+}
+
+// ============ 案A：ハンコの社長見習い「判野ぽん」 ============
+const PON = {
+  name: '判野 ぽん', ink: '#5b2b33', skin: '#ffe9da', skinLine: '#a8604f', skinShade: '#f7c3ab', brow: '#b9806a', seal: true,
+  eye: { ink: '#3d2233', lid: '#a8604f', rim: '#3a1d3c', pupil: '#2d1533', glow: '#ffb36a', shade: '#6a3350', iris: [[0, '#3d2a63'], [0.45, '#a53350'], [1, '#ff6a3c']] },
+  hair: '#fff0d9', hairS: '#ecc9a8', hairLine: '#8d5346', red: '#e8432e', redS: '#b92b2c',
+  cloth: '#2f3a70', clothShade: '#222a56', clothLine: '#161a3a', sleeve: '#34407a', cuff: '#fffaf2', gold: '#f3bc45', goldS: '#c98724',
+  band: { col: '#ffd23f', ink: '#5b2b33', text: '見習い' },
+  legs(c, p) {
+    const L = this, f = ID;
+    for (const s of [-1, 1]) {
+      const g = (x, y) => [s * x + p.bx * 0.35 * clamp((700 - y) / 200, 0, 1), y + p.hop * 0];
+      part(c, 'M16,560 L82,560 C82,620 80,680 76,740 L26,740 C22,680 18,620 16,560 Z', { f: g, fill: L.skin, line: L.skinLine, lw: 4.5, inner: () => fillP(c, 'M0,560 L100,560 L100,612 C70,622 30,622 0,610 Z', L.skinShade, g) });
+      part(c, 'M21,648 C40,656 62,656 80,648 C81,690 78,740 74,800 L28,800 C26,740 21,700 21,648 Z', { f: g, fill: '#fffaf2', line: '#7b6a78', lw: 4.5, inner: () => { fillP(c, s < 0 ? 'M58,640 L90,640 L90,810 L54,810 Z' : 'M10,640 L40,640 L44,810 L10,810 Z', '#ded5e0', g); fillP(c, 'M10,664 L90,664 L90,674 L10,674 Z', L.red, g); } });
+      part(c, 'M22,788 C38,796 62,796 78,788 C96,806 108,822 106,838 C104,850 22,850 18,838 C16,820 18,804 22,788 Z', { f: g, fill: '#7a3b36', line: '#3d1d24', lw: 5, inner: () => { fillP(c, 'M10,838 L120,834 L120,860 L10,860 Z', '#4c2229', g); fillP(c, 'M62,806 C78,806 90,816 92,824 C82,820 70,816 62,806 Z', '#b76a56', g); fillP(c, 'M26,800 L78,800 L80,812 L24,812 Z', '#5d2a2b', g); } });
+    }
+    // キュロット
+    const q = (x, y) => [x + p.bx * 0.7 + p.sw * 0.12 * clamp((y - 480) / 120, 0, 1), y];
+    part(c, 'M-104,470 L104,470 C114,520 122,560 126,604 C86,620 42,622 6,612 L0,580 L-6,612 C-42,622 -86,620 -126,604 C-122,560 -114,520 -104,470 Z', { f: q, fill: '#e9dccb', line: '#6f5660', lw: 5, inner: () => { fillP(c, 'M-140,460 L140,460 L140,536 C60,552 -60,552 -140,536 Z', '#c4ae9f', q); for (const x of [-84, -44, 44, 84]) lineP(c, `M${x * 0.8},530 L${x},612`, '#b59c90', 4, q); } });
+  },
+  torso(c, p) {
+    const L = this, b = p.breath, f = (x, y) => [x * (1 + 0.012 * b * (y > 220 && y < 400 ? 1 : 0)) + p.sw * 0.1 * clamp((y - 380) / 130, 0, 1), y - b * 2 * clamp((500 - y) / 200, 0, 1)];
+    part(c, 'M-30,130 L30,130 L32,200 L-32,200 Z', { f, fill: L.skin, line: L.skinLine, lw: 4.5, inner: () => fillP(c, 'M-50,120 L50,120 L44,182 C16,196 -20,194 -46,176 Z', L.skinShade, f) });
+    part(c, 'M-62,186 C-100,192 -124,206 -130,238 C-134,320 -136,410 -150,502 C-100,524 -50,520 0,516 C50,520 100,524 150,502 C136,410 134,320 130,238 C124,206 100,192 62,186 C30,206 -30,206 -62,186 Z', { f, fill: L.cloth, line: L.clothLine, lw: 5.5, inner: () => {
+      fillP(c, 'M-170,180 L-96,180 C-84,300 -92,420 -104,530 L-170,530 Z', L.clothShade, f); fillP(c, 'M-160,478 C-60,500 60,500 160,478 L160,540 L-160,540 Z', L.clothShade, f);
+      fillP(c, 'M-46,176 L46,176 L40,260 L4,350 L-4,350 L-40,260 Z', '#fffaf2', f); fillP(c, 'M-46,176 L46,176 L40,206 C10,226 -16,224 -42,204 Z', '#d9cfe0', f);
+    } });
+    // ネクタイ＝やる気メーター
+    const sw = p.sw * 0.25, t = (x, y) => { const q = f(x, y); const k = clamp((y - 215) / 120, 0, 1); return [q[0] + sw * k * k, q[1]]; };
+    part(c, 'M-13,226 L13,226 C19,262 24,290 25,312 L0,344 L-25,312 C-24,290 -19,262 -13,226 Z', { f: t, fill: '#5a2a3c', line: L.ink, lw: 4.5, inner: () => {
+      const y = lerp(344, 226, clamp(p.gauge, 0, 1)); fillP(c, `M-30,${y} L30,${y} L30,350 L-30,350 Z`, p.gauge > 0.35 ? L.red : '#f2a13c', t); fillP(c, `M6,${y} L12,${y} L15,350 L8,350 Z`, '#ff9a7c', t);
+      for (const g of [250, 275, 300]) lineP(c, `M-30,${g} L30,${g}`, 'rgba(91,43,51,.55)', 3, t);
+    } });
+    part(c, 'M-17,200 L17,200 L13,230 L-13,230 Z', { f, fill: L.red, line: L.ink, lw: 4.5, inner: () => fillP(c, 'M-20,196 L-6,196 L-8,234 L-20,234 Z', L.redS, f) });
+    // シャツのえり・ラペル
+    for (const s of [-1, 1]) { const g = (x, y) => f(s * x, y);
+      part(c, 'M4,200 L40,172 L58,190 L34,236 Z', { f: g, fill: '#fffdf8', line: '#7b6a78', lw: 4 });
+      part(c, 'M54,184 C74,186 88,192 98,202 L92,262 L76,262 L78,282 L4,372 C20,320 42,250 54,184 Z', { f: g, fill: s < 0 ? '#3a478a' : '#4453a0', line: L.clothLine, lw: 4.5 }); }
+    lineP(c, 'M0,372 C6,420 6,470 4,516', L.clothLine, 4.5, f);
+    for (const [x, y] of [[-40, 404], [-40, 456], [40, 404], [40, 456]]) { const q = f(x, y); c.beginPath(); c.arc(q[0], q[1], 11, 0, 7); c.fillStyle = L.gold; c.fill(); c.strokeStyle = L.clothLine; c.lineWidth = 4; c.stroke(); c.beginPath(); c.arc(q[0] + 2, q[1] - 3, 4, 0, 7); c.fillStyle = '#fff3c4'; c.fill(); }
+    for (const s of [-1, 1]) lineP(c, `M${s * 74},428 L${s * 122},424`, L.clothLine, 4.5, f);
+    // 社長見習いの名札（ハンコ形）
+    const q = f(55, 250); c.save(); c.translate(...q); c.rotate(0.1); c.scale(.72, .72); c.beginPath(); c.arc(0, 0, 21, 0, 7); c.fillStyle = '#fffaf2'; c.fill(); c.strokeStyle = L.red; c.lineWidth = 5; c.stroke(); c.fillStyle = L.red; c.font = '800 22px "BIZ UDPMincho","BIZ UDPGothic"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('判', 0, 1); c.restore();
+  },
+  hairG(c, y0, y1) { return grad(c, y0, y1, [0, this.hair], [0.45, '#ffdcc0'], [0.72, '#ff7a55'], [1, this.red]); },
+  backHair(c, p) {
+    const L = this, f = swayF(headF(p, -5), 20, 190, p.sw);
+    part(c, 'M-100,-120 C-176,-110 -186,20 -180,92 C-178,140 -202,176 -236,184 C-204,208 -164,206 -138,186 C-124,206 -92,212 -62,200 L62,200 C92,212 124,206 138,186 C164,206 204,208 236,184 C202,176 178,140 180,92 C186,20 176,-110 100,-120 Z', { f, fill: grad(c, 60, 205, [0, L.hairS], [0.5, '#e98a66'], [1, L.redS]), line: L.hairLine, lw: 5, inner: () => {
+      fillP(c, 'M-118,60 C-120,120 -110,190 -60,230 L60,230 C110,190 120,120 118,60 Z', '#b3513f', f, 0.55);
+      for (const s of [-1, 1]) { const g = (x, y) => f(s * x, y); inkLine(c, 160, 40, 158, 130, 188, 178, 5, L.hairLine, g); inkLine(c, 138, 70, 132, 140, 140, 186, 5, L.hairLine, g); } } });
+  },
+  faceShade(c, p) { fillP(c, 'M-170,-200 L170,-200 L170,-10 C150,-20 140,-30 134,-44 C128,-12 118,14 100,30 C98,2 92,-20 80,-38 C72,-8 56,20 30,36 C34,8 30,-16 20,-36 C6,-8 -16,22 -44,36 C-36,10 -38,-12 -44,-34 C-58,-10 -80,14 -108,26 C-100,2 -108,-20 -120,-40 C-130,-20 -148,-8 -170,0 Z', this.skinShade, headF(p, 30), 0.8); },
+  frontHair(c, p) {
+    const L = this, fs = s => swayF(headF(p, 18), 0, 170, p.sw * 0.9 + s * p.sw2 * 0.4);
+    for (const s of [-1, 1]) { const b = fs(s), f = (x, y) => b(s * x, y);
+      part(c, 'M112,-110 C172,-60 176,30 168,96 C166,134 160,164 142,192 C138,172 130,160 122,150 C112,120 120,80 120,44 C120,10 116,-16 104,-40 Z', { f, fill: L.hairG(c, -60, 190), line: L.hairLine, lw: 5, inner: () => { if (s < 0) fillP(c, 'M176,-40 L150,-40 C154,40 150,120 140,200 L190,200 Z', '#b9473a', f, 0.28); inkLine(c, 142, -20, 150, 60, 140, 150, 4.5, L.hairLine, f); } }); }
+    // アホ毛
+    const a = swayF(headF(p, 34), -190, -70, -p.sw2 * 0.9 - p.sw * 0.5), g = (x, y) => { const q = headF(p, 34)(x, y), k = clamp((-190 - y) / 60, 0, 1); return [q[0] + (p.sw2 * 0.8 + p.sw * 0.4) * k * k, q[1]]; };
+    part(c, 'M-30,-170 C-30,-222 -66,-250 -108,-232 C-84,-232 -64,-214 -66,-168 Z', { f: g, fill: L.hair, line: L.hairLine, lw: 4.5 });
+    const f = swayF(headF(p, 34), -60, 190, p.sw2 * 0.35);
+    part(c, 'M-160,-8 C-182,-140 -104,-200 0,-200 C104,-200 182,-140 160,-8 C150,-24 140,-38 134,-58 C130,-30 120,-4 102,12 C100,-16 92,-38 80,-58 C74,-28 56,2 32,18 C35,-10 30,-34 20,-56 C8,-26 -14,4 -42,18 C-35,-8 -37,-32 -44,-54 C-58,-28 -80,-4 -106,8 C-100,-16 -107,-40 -119,-60 C-128,-38 -144,-20 -160,-8 Z', { f, fill: L.hair, line: L.hairLine, lw: 5, inner: () => {
+      fillP(c, 'M-190,-210 L-96,-190 C-132,-130 -140,-60 -138,20 L-200,20 Z', L.hairS, f, 0.75);
+      for (const s of ['M-119,-60 C-126,-40 -140,-20 -160,-8 L-150,10 C-110,20 -60,20 -44,-54 C-58,-34 -80,-20 -101,-14 Z', 'M-42,18 C-20,0 4,-30 20,-56 L10,-74 C-8,-40 -24,-20 -38,-12 Z', 'M32,18 C56,0 72,-30 80,-58 L70,-74 C62,-44 48,-20 34,-8 Z', 'M102,12 C118,-4 130,-30 134,-58 L124,-78 C122,-50 112,-28 101,-16 Z']) fillP(c, s, L.hairS, f, 0.8);
+      // つや（毛束ごとに切れた帯）
+      fillP(c, 'M-124,-92 C-104,-122 -78,-138 -52,-144 C-56,-134 -58,-124 -59,-112 C-66,-124 -72,-124 -76,-120 C-84,-112 -90,-100 -93,-84 C-98,-100 -110,-100 -124,-92 Z', '#fffefa', f, 0.95);
+      fillP(c, 'M-36,-148 C-10,-154 20,-153 40,-148 C38,-136 37,-126 37,-114 C30,-130 18,-134 8,-132 C2,-128 -2,-118 -4,-106 C-10,-126 -22,-134 -36,-148 Z', '#fffefa', f, 0.95);
+      fillP(c, 'M60,-142 C88,-134 112,-116 126,-92 C114,-100 106,-98 102,-86 C96,-106 82,-122 60,-142 Z', '#fffefa', f, 0.95);
+      // 毛束の線は先から途中まで（頭頂まで引かない）
+      inkLine(c, -44, -54, -42, -96, -22, -142, 4.5, L.hairLine, f); inkLine(c, 20, -56, 30, -86, 26, -120, 4.5, L.hairLine, f); inkLine(c, 80, -58, 84, -100, 62, -150, 4.5, L.hairLine, f); inkLine(c, -119, -60, -116, -96, -96, -130, 4.5, L.hairLine, f);
+      inkLine(c, -6, -200, -16, -184, -18, -160, 4, L.hairLine, f); inkLine(c, 6, -200, 34, -190, 52, -166, 4, L.hairLine, f);
+      inkLine(c, -78, -18, -74, -50, -80, -84, 3, '#c79a7c', f); inkLine(c, -8, -14, 2, -50, -4, -84, 3, '#c79a7c', f); inkLine(c, 56, -18, 62, -50, 54, -90, 3, '#c79a7c', f);
+    } });
+  },
+  hat(c, p) { // ハンコの帽子
+    const q = headF(p, 26)(74, -176); c.save(); c.translate(q[0], q[1] - Math.max(0, p.hat) * 26); c.rotate(0.30 + p.sw2 * 0.006 + p.hat * 0.1); const L = this;
+    part(c, 'M-60,2 C-60,-14 60,-14 60,2 L58,22 C40,36 -40,36 -58,22 Z', { fill: L.red, line: '#5e1620', lw: 5, inner: () => { fillP(c, 'M-70,-20 L-30,-20 L-34,40 L-70,40 Z', L.redS); fillP(c, 'M-70,18 C-30,30 30,30 70,18 L70,40 L-70,40 Z', L.redS); } });
+    part(c, 'M-46,-2 C-50,-30 -34,-46 -36,-76 C-38,-108 38,-108 36,-76 C34,-46 50,-30 46,-2 C26,8 -26,8 -46,-2 Z', { fill: '#4a2f4d', line: '#221327', lw: 5, inner: () => { fillP(c, 'M-60,-120 L-16,-120 C-24,-70 -20,-40 -30,10 L-60,10 Z', '#331f38'); fillP(c, 'M12,-92 C22,-92 26,-84 24,-72 C22,-50 30,-34 30,-20 C22,-34 14,-54 12,-92 Z', '#a884a8'); } });
+    part(c, 'M-47,-16 C-20,-6 20,-6 47,-16 L47,-1 C20,9 -20,9 -47,-1 Z', { fill: L.gold, line: '#6a3c18', lw: 4, inner: () => fillP(c, 'M-60,-20 L-24,-16 L-24,20 L-60,20 Z', L.goldS) });
+    c.restore();
+  },
+};
+// ---- 表情（11種） ----
+const EXPR = {
+  normal: {}, happy: { smile: 1, mO: 0.62, mW: 28, mF: 1, browY: 0.6, blush: 0.8, gauge: 0.95 },
+  joy: { spark: 1, pupil: 1.08, mO: 0.75, mW: 28, mF: 1, browY: 0.9, blush: 0.6, gauge: 1 },
+  surprise: { eyeL: 1.14, eyeR: 1.14, pupil: 0.72, mO: 0.6, mW: 15, mF: -0.2, browY: 1.5, hat: 1, gauge: 0.8 },
+  sad: { eyeL: 0.78, eyeR: 0.78, gy: 0.5, browA: 1.1, browY: 0.2, mW: 17, mF: -0.9, blush: 0.2, tear: 0.9, gauge: 0.15 },
+  trouble: { eyeL: 0.9, eyeR: 0.9, gx: 0.8, gy: -0.2, browA: 0.9, browY: 0.4, mW: 18, mF: -0.4, sweat: 0.9, gauge: 0.35 },
+  smug: { eyeL: 0.66, eyeR: 0.66, browA: -0.5, browY: 0.1, mW: 26, mF: 1, cat: 1, blush: 0.5, gauge: 0.85 },
+  fire: { browA: -1.1, browY: -0.3, spark: 1, mW: 24, mO: 0.45, mF: 0.8, gauge: 1 },
+  dizzy: { swirl: 1, browA: 0.8, browY: 0.6, mW: 20, mO: 0.3, mF: -0.5, sweat: 0.7, gauge: 0.08 },
+  wink: { eyeL: 0, mW: 26, mO: 0.4, mF: 1, browY: 0.4, blush: 0.7, gauge: 0.9 },
+  shy: { gx: -0.7, gy: 0.4, eyeL: 0.8, eyeR: 0.8, browA: 0.6, mW: 14, mF: 0.5, blush: 1, gauge: 0.6 },
+};
+
+</script>
+<script>/* js/logic.js */
+'use strict';
+// 書類のデータと進行。画面には触らない（node でそのままテストできる）。
+// bug: i=おかしい行, v=差しかえる中身, lv=見つけにくさ1〜3, why=どこが変か, after=承認してしまったあと, s=しくじりの短い名前
+const DOCS = [
+  { t: '新商品の発売届', l: [['商品', 'しゃべる文ちん'], ['価格', '800円'], ['公開設定', '公開'], ['発売日', '本日']], b: [
+    { i: 2, v: '非公開', lv: 1, why: '非公開では、だれも買えません。', after: '発売初日のお客さまは、0人でした。商品は、だまっていました。', s: '非公開のまま発売' },
+    { i: 1, v: 'マイナス800円', lv: 1, why: '売るたびに、こちらが800円はらいます。', after: '大人気です。売れるほど、金庫が軽くなりました。', s: 'マイナス800円で発売' }] },
+  { t: 'お弁当の注文', l: [['食べる人', '6人'], ['お弁当', '6個'], ['お茶', '6本'], ['届け先', '2階の会議室']], b: [
+    { i: 1, v: '600個', lv: 1, why: '6人で600個は、1人100個です。', after: '会議室に入れなくなり、会議はろうかで開きました。', s: 'お弁当600個' },
+    { i: 3, v: 'ひみつ', lv: 1, why: '届け先が、ひみつです。', after: 'お弁当は町を3周して、帰っていきました。', s: '届け先ひみつのお弁当' }] },
+  { t: '交通費の精算', l: [['行き先', 'となり町'], ['行き', '300円'], ['帰り', '300円'], ['合計', '600円']], b: [
+    { i: 3, v: '（空欄）', lv: 1, why: '合計が、空欄です。', after: '空欄には、あとから0が6つ書き足されていました。', s: '合計が空欄の精算' },
+    { i: 3, v: '900円', lv: 3, why: '300円と300円で、600円です。', after: '差額の300円は、帰り道のたい焼きでした。', s: 'たい焼き代300円' }] },
+  { t: '休暇届', l: [['休む日', '月曜から水曜'], ['日数', '3日間'], ['理由', '家の用事'], ['代わりの人', '総務の担当']], b: [
+    { i: 2, v: '出社', lv: 2, why: '休む理由が、出社です。', after: '休みの人が、いちばん早く来ました。', s: '出社のための休暇' },
+    { i: 1, v: '5日間', lv: 3, why: '月・火・水なので、3日間です。', after: '木曜と金曜は、だれにも気づかれませんでした。', s: '2日多い休暇' }] },
+  { t: '会議のお知らせ', l: [['議題', '会議をへらす方法'], ['時間', '10時〜11時'], ['場所', '第1会議室'], ['参加者', '4人']], b: [
+    { i: 3, v: '0人', lv: 1, why: '参加者が、いません。', after: '会議室の電気だけが、1時間ついていました。', s: '参加者0人の会議' },
+    { i: 1, v: '10時〜翌朝10時', lv: 2, why: '会議をへらす会議が、24時間あります。', after: '朝日がのぼるころ、次の会議の日程が決まりました。', s: '24時間会議' }] },
+  { t: '動画の投稿予定', l: [['題名', 'はじめての名刺'], ['長さ', '3分'], ['本数', '1日1本'], ['時間', '夜7時']], b: [
+    { i: 2, v: '1日80本', lv: 1, why: '1日80本は、上げすぎです。', after: '見る人より、動画のほうが多くなりました。', s: '動画1日80本' },
+    { i: 0, v: 'ここに題名を入れる', lv: 1, why: '題名を、入れ忘れています。', after: '「ここに題名を入れる」で、ちょっと話題になりました。', s: '題名を入れ忘れた動画' }] },
+  { t: '備品の購入', l: [['品物', 'えんぴつ'], ['本数', '12本'], ['1本', '50円'], ['合計', '600円']], b: [
+    { i: 3, v: '6,000円', lv: 3, why: '50円が12本で、600円です。', after: 'とても、書きごこちのよいえんぴつでした。', s: '6,000円のえんぴつ' },
+    { i: 0, v: 'えんぴつ（使用ずみ）', lv: 2, why: '使いおわったものを、買おうとしています。', after: '短いえんぴつが12本、届きました。消しゴムはありません。', s: '使用ずみえんぴつ12本' }] },
+  { t: '看板の発注', l: [['文字', '営業中'], ['横はば', '60cm'], ['枚数', '1枚'], ['かける所', '店の入口']], b: [
+    { i: 1, v: '60km', lv: 2, why: 'cm が km になっています。', after: 'となりの県まで「営業中」になりました。', s: '横60kmの看板' },
+    { i: 3, v: '金庫の中', lv: 1, why: '金庫の中では、だれにも見えません。', after: '金庫は、営業中です。', s: '金庫の中の看板' }] },
+  { t: '求人票', l: [['仕事', '倉庫の整理'], ['時間', '9時〜15時'], ['時給', '1,500円'], ['休み', '土曜・日曜']], b: [
+    { i: 2, v: '拍手', lv: 1, why: '時給が、拍手です。', after: '面接の会場に、拍手だけがひびきました。', s: '時給が拍手の求人' },
+    { i: 1, v: '9時〜8時', lv: 2, why: '始まるより前に、終わっています。', after: '初日の人は、来る前に帰っていました。', s: '始まる前に終わる仕事' }] },
+  { t: '社員旅行の計画', l: [['行き先', '海の見える温泉'], ['人数', '8人'], ['宿', '8人分'], ['移動', 'バス1台']], b: [
+    { i: 0, v: '会社', lv: 1, why: '行き先が、会社です。', after: '8人で会社に泊まり、朝そのまま働きました。', s: '会社への社員旅行' },
+    { i: 2, v: '1人分', lv: 2, why: '8人で行くのに、宿が1人分です。', after: 'ふとん1枚をめぐる、長い夜でした。', s: '8人でふとん1枚' }] },
+  { t: 'お礼メールの送信', l: [['あて先', '買ってくれた方'], ['件名', 'お買い上げのお礼'], ['本文', 'ありがとうございました'], ['添付', 'なし']], b: [
+    { i: 2, v: 'ここに本文を入れる', lv: 1, why: '本文を、書き忘れています。', after: '「入れておきました」と、ていねいな返信が来ました。', s: '本文のないお礼' },
+    { i: 0, v: '知り合い全員', lv: 2, why: '買っていない人にも、お礼が届きます。', after: '歯医者さんから「何も買っていません」と返事が来ました。', s: '全員へのお礼メール' }] },
+  { t: '名刺の印刷', l: [['名前', '判野 ぽん'], ['肩書き', '社長見習い'], ['枚数', '100枚'], ['紙の色', '白']], b: [
+    { i: 0, v: '判野 ぽんぽん', lv: 2, why: '「ぽん」が、1つ多いです。', after: '100枚くばり終えるころ、ぽんぽんのほうが定着しました。', s: '名刺がぽんぽん' },
+    { i: 3, v: '白（文字も白）', lv: 2, why: '白い紙に白い文字は、読めません。', after: '初対面の方に、白い紙をわたし続けました。', s: 'まっ白な名刺' }] },
+  { t: '倉庫の在庫', l: [['きのう', '20箱'], ['入荷', '0箱'], ['出荷', '5箱'], ['きょう', '15箱']], b: [
+    { i: 3, v: '25箱', lv: 3, why: '5箱出したので、15箱のはずです。', after: '箱が、ふえています。原因は分かっていません。', s: 'ふえる箱' }] },
+  { t: '請求書', l: [['品物の代金', '1,000円'], ['消費税 10%', '100円'], ['合計', '1,100円'], ['支払い期限', '来月末']], b: [
+    { i: 2, v: '1,010円', lv: 3, why: '1,000円と100円で、1,100円です。', after: '90円たりません。ソファーの下をさがしています。', s: '90円たりない請求書' },
+    { i: 3, v: '江戸時代', lv: 1, why: '期限が、とっくにすぎています。', after: '小判で、はらわれました。おつりがありません。', s: '江戸時代が期限の請求' }] },
+  { t: '夕すずみ会の案内', l: [['日にち', '8月10日'], ['時間', '夕方5時〜7時'], ['場所', '中庭'], ['持ち物', 'うちわ']], b: [
+    { i: 0, v: '8月32日', lv: 3, why: '8月は、31日までです。', after: '全員が、その日を待ちつづけています。', s: '8月32日の会' },
+    { i: 3, v: 'ストーブ', lv: 1, why: '夏のすずむ会に、ストーブです。', after: '中庭は、とてもあたたかくなりました。', s: 'ストーブで夕すずみ' }] },
+  { t: '春の感謝祭ポスター', l: [['見出し', '春の大感謝祭'], ['期間', '4月1日〜7日'], ['日数', '7日間'], ['場所', '1階の広場']], b: [
+    { i: 2, v: '70日間', lv: 3, why: '1日から7日までなので、7日間です。', after: '70日間、感謝しました。すこし、つかれました。', s: '70日間の感謝' },
+    { i: 0, v: '春の大反省会', lv: 2, why: '感謝祭が、反省会になっています。', after: '広場にお客さまが集まり、順番に反省していきました。', s: '春の大反省会' }] },
+  { t: '植木の水やり', l: [['月曜', '営業の担当'], ['水曜', '経理の担当'], ['金曜', '総務の担当'], ['水の量', 'コップ1杯']], b: [
+    { i: 3, v: 'プール1杯', lv: 1, why: '植木に、プール1杯は多すぎます。', after: '植木は元気です。1階は、ありません。', s: 'プール1杯の水やり' },
+    { i: 1, v: '植木', lv: 2, why: '植木が、自分に水をやる当番です。', after: '水曜の植木は、すこしだけ、こちらを見ていました。', s: '植木が水やり当番' }] },
+  { t: 'エレベーター点検', l: [['建物', '5階建て'], ['点検する階', '1階〜5階'], ['かかる時間', '1時間'], ['その間', '階段を使う']], b: [
+    { i: 1, v: '1階〜9階', lv: 3, why: '5階建てに、9階はありません。', after: '点検の人が、まだ9階から帰ってきません。', s: 'ない階の点検' },
+    { i: 3, v: 'がまんする', lv: 1, why: '階段を使えば、すむ話です。', after: '1階に、人がたまっています。', s: '1時間がまんする点検' }] },
+  { t: '社内アンケート', l: [['答えた人', '50人'], ['はい', '30人'], ['いいえ', '20人'], ['質問', '机は広いほうがよい？']], b: [
+    { i: 2, v: '200人', lv: 3, why: '答えたのは、50人だけです。', after: '知らない150人が、机に反対しています。', s: '知らない150人の反対' }] },
+  { t: '目ざまし時計の設定', l: [['時刻', '朝7時'], ['音の大きさ', 'ふつう'], ['鳴らす日', '平日'], ['止めかた', 'ボタンを押す']], b: [
+    { i: 1, v: '無音', lv: 1, why: '音がしないと、起きられません。', after: '目ざましは、だまって7時を見とどけました。', s: '無音の目ざまし' },
+    { i: 2, v: '起きている日', lv: 2, why: '起きている日に、鳴らしても意味がありません。', after: '起きると鳴ります。寝ると止まります。', s: '起きている日だけ鳴る時計' }] },
+  { t: '電球の交換', l: [['場所', '3階のろうか'], ['電球', '1個'], ['値段', '400円'], ['領収書', 'あり']], b: [
+    { i: 3, v: '心の中にあり', lv: 1, why: '心の中の領収書は、出せません。', after: '経理の担当に、心を見せることになりました。', s: '心の中の領収書' },
+    { i: 0, v: '窓の外', lv: 2, why: '窓の外に、電球をつける所はありません。', after: '月の横に、もう1つ光っています。', s: '窓の外の電球' }] },
+];
+const FINAL = { t: '社長 昇進届', l: [['名前', '判野 ぽん'], ['新しい役', '社長'], ['理由', '書類を11枚見たから'], ['推薦した人', '判野 ぽん']], bug: { i: 3, v: '判野 ぽん', lv: 3, why: '自分で、自分を推薦しています。', after: 'ハンコを押したのも、自分でした。昇進は、取り消しになりました。', s: '自分で自分を社長に' }, last: true };
+
+const RULE = { total: 12, start: 100, drain: [3, 3.5, 4], gain: 16, loss: 22 };
+const PLAN = [[1, 1], [1, 0], [1, 1], [1, 1], [2, 0], [2, 1], [2, 1], [2, 0], [3, 1], [3, 0], [3, 1]]; // [むずかしさ, おかしいか]。並びは区切りの中で入れかえる
+
+function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makeDeck(rnd) {
+  const head = PLAN.slice(0, 1), p = [...head, ...shuffle(PLAN.slice(1, 4), rnd), ...shuffle(PLAN.slice(4, 8), rnd), ...shuffle(PLAN.slice(8), rnd)];
+  const used = new Set(), deck = new Array(p.length);
+  // むずかしい書類は種類が少ないので、先に配る
+  const order = p.map((x, i) => i).sort((a, b) => (p[b][1] * 10 + p[b][0]) - (p[a][1] * 10 + p[a][0]));
+  for (const k of order) {
+    const [lv, bad] = p[k];
+    const c = DOCS.filter(d => !used.has(d) && (!bad || d.b.some(b => b.lv === lv)));
+    const d = c[Math.floor(rnd() * c.length)]; used.add(d);
+    const bs = bad ? d.b.filter(b => b.lv === lv) : [], bug = bad ? bs[Math.floor(rnd() * bs.length)] : null;
+    deck[k] = { t: d.t, lv, bug, l: d.l.map((r, i) => bug && bug.i === i ? [r[0], bug.v] : r.slice()) };
+  }
+  deck.push({ t: FINAL.t, lv: 3, bug: FINAL.bug, l: FINAL.l.map(r => r.slice()), last: true });
+  return deck;
+}
+const RANKS = [[12, 'ほぼ社長', 'あとは、推薦してくれる人だけです。'], [10, 'たよれる見習い', '机の上が、きれいになりました。'], [7, '見習い', '腕章は、まだ外せません。'], [4, '見習いの見習い', '先に、わたしの見習いをお願いします。'], [0, 'ハンコ置き場', 'ハンコは、ちゃんと置けました。']];
+
+class Game {
+  constructor(rnd = Math.random) { this.deck = makeDeck(rnd); this.n = 0; this.will = RULE.start; this.ok = 0; this.time = 0; this.miss = []; this.state = 'play'; }
+  get doc() { return this.deck[this.n]; }
+  tick(dt) { if (this.state !== 'play') return; this.time += dt; this.will = Math.max(0, this.will - RULE.drain[this.doc.lv - 1] * dt); if (this.will <= 0) { this.state = 'over'; this.out = true; } }
+  // line: -1＝ハンコ、0〜3＝その行を差し戻す
+  answer(line) {
+    if (this.state !== 'play') return null;
+    const d = this.doc, want = d.bug ? d.bug.i : -1, ok = line === want; let r;
+    if (ok) { this.ok++; this.will = Math.min(100, this.will + RULE.gain); r = line < 0 ? { ok, kind: 'stamp', why: '問題なし。' } : { ok, kind: 'back', why: d.bug.why }; }
+    else {
+      this.will = Math.max(0, this.will - RULE.loss);
+      if (line < 0) r = { ok, kind: 'badstamp', why: d.bug.why, after: d.bug.after, line: d.bug.i };
+      else if (d.bug) r = { ok, kind: 'wrongline', why: 'おかしいのは、そこではありません。' + d.bug.why, line: d.bug.i };
+      else r = { ok, kind: 'falseback', why: 'この書類は、どこもおかしくありませんでした。' };
+      this.miss.push(line < 0 ? { s: d.bug.s, after: d.bug.after, big: true } : { s: `「${d.t}」を見まちがえ`, after: r.why, big: false });
+    }
+    this.state = 'result'; this.last = r; return r;
+  }
+  next() { if (this.state !== 'result') return; if (this.will <= 0) { this.state = 'over'; this.out = true; return; } this.n++; this.state = this.n >= this.deck.length ? 'over' : 'play'; }
+  summary() {
+    const r = RANKS.find(x => this.ok >= x[0]), big = this.miss.filter(m => m.big), worst = big[big.length - 1] || this.miss[this.miss.length - 1] || (this.out ? { s: '途中で、やる気切れ', after: '残りの書類は、明日のわたしにまかせました。' } : null);
+    return { ok: this.ok, total: this.deck.length, sec: Math.round(this.time), out: !!this.out, rank: r[1], note: this.out ? 'すこし休めば、やる気はもどります。' : r[2], worst };
+  }
+}
+function shareText(s, url) {
+  return ['判野ぽんの「承認、ぽん！」', `書類${s.total}枚中 ${s.ok}枚 正解（${s.sec}秒）`, `肩書き：${s.rank}${s.out ? '（やる気切れ）' : ''}`, s.worst ? `いちばんのしくじり：${s.worst.s}` : 'しくじり：なし', url || ''].filter(Boolean).join('\n');
+}
+if (typeof module !== 'undefined') module.exports = { DOCS, FINAL, RULE, PLAN, RANKS, makeDeck, Game, shareText };
+
+</script>
+<script>/* js/main.js */
+'use strict';
+(() => { // char.js にも face などの名前があるので、囲って分ける
+// 画面・音・共有。進行は logic.js の Game。
+const LINKS = { video: 'https://www.youtube.com/shorts/Ik7FDm-8bxk', self: 'https://ouchicloudlab.github.io/shounin-pon/', game: ['鏡もち、まだのせる', 'https://ouchicloudlab.github.io/kagami-mochi/'] }; // video＝判野ぽんの動画、self＝このゲームの公開URL。空の間は出さない
+const $ = id => document.getElementById(id), app = $('app');
+let g = null, face = 'normal', faceT = 0, lock = 0, timer = 0, mute = false, now = 0;
+try { mute = localStorage.getItem('pon_mute') === '1'; } catch (e) {}
+
+// ---- 音（効果音だけ） ----
+let ac = null;
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); }
+function tone(f0, f1, dur, vol, type = 'sine', at = 0) { if (mute || !ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + dur + .02); }
+const SE = { stamp() { tone(190, 55, .16, .5); tone(620, 900, .12, .12, 'triangle', .07); }, back() { tone(520, 780, .09, .16, 'triangle'); tone(780, 1040, .12, .14, 'triangle', .08); }, bad() { tone(230, 110, .35, .2, 'sawtooth'); }, page() { tone(900, 500, .05, .05, 'triangle'); }, end() { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .22, .14, 'triangle', i * .11)); }, out() { [392, 330, 262].forEach((f, i) => tone(f, f * .97, .3, .15, 'triangle', i * .2)); } };
+
+// ---- 判野ぽん ----
+function draw(cv, ex, opt = {}) {
+  const r = cv.getBoundingClientRect(); if (!r.width) return; const d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d'); c.clearRect(0, 0, W, H); ponAt(c, W / 2, H, H / (opt.h || 560), ex, opt.p, opt.top || 292);
+}
+// (x, 下端y) に、帽子の上から h ぶんだけ見えるように描く
+function ponAt(c, x, bottom, s, ex, p, top) { c.save(); c.beginPath(); c.rect(-9999, -9999, 99999, 9999 + bottom); c.clip(); c.translate(x, top * s); c.scale(s, s); drawChar(c, PON, { ...EXPR[ex], ...p }); c.restore(); }
+const pose = { stamp: { lA: 42, lB: 128, lH: 'fist', lFront: 1 }, wave: { rA: -30, rB: -160, rH: 'open', rFront: 1 }, guts: { rA: -26, rB: -166, rH: 'fist', lA: 26, lB: 166, lH: 'fist', rFront: 1, lFront: 1 } };
+function setFace(f) { face = f; faceT = now; }
+function anim() {
+  const t = now / 1000, k = (now - faceT) / 1000, p = { breath: Math.sin(t * 2), sw: Math.sin(t * 1.3) * 5, sw2: Math.sin(t * 1.9) * 6, hat: face === 'surprise' && k < .5 ? Math.sin(k / .5 * Math.PI) * 1.6 : 0 };
+  if (Math.floor(t * 1.0) % 4 === 3 && t % 1 < .12) p.eyeL = p.eyeR = .05;
+  return p;
+}
+
+// ---- 進行 ----
+function show() {
+  const d = g.doc; $('ttl').textContent = d.t; $('cnt').textContent = (g.n + 1) + '/' + g.deck.length;
+  const box = $('rows'); box.innerHTML = '';
+  d.l.forEach(([k, v], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'row'; const s = document.createElement('span'), w = document.createElement('b'); s.textContent = k; w.textContent = v; b.append(s, w); b.onclick = () => answer(i); box.append(b); });
+  const p = $('paper'); p.className = ''; void p.offsetWidth; p.className = 'in'; $('seal') && $('seal').remove();
+  $('stamp').hidden = false; $('say').hidden = true; setFace(d.last ? 'joy' : g.will < 30 ? 'trouble' : 'normal'); SE.page();
+}
+function seal(t, sq) { const s = document.createElement('div'); s.id = 'seal'; s.textContent = t; if (sq) s.className = sq; $('paper').append(s); }
+function answer(line) {
+  now = performance.now(); if (!g || g.state !== 'play' || now < lock) return; audio(); const r = g.answer(line); if (!r) return;
+  const rows = $('rows').children; rows.length && [...rows].forEach(b => b.disabled = true);
+  if (line >= 0) rows[line].classList.add(r.ok ? 'mark' : 'miss');
+  if (r.line !== undefined) rows[r.line].classList.add('mark');
+  const say = $('say'); say.innerHTML = ''; const add = (tag, t) => { const e = document.createElement(tag); e.textContent = t; say.append(e); };
+  if (r.ok) {
+    if (line < 0) { seal('承認', 'up'); SE.stamp(); setFace('happy'); $('paper').className = 'ok'; } else { seal('差し戻し', 'sq'); SE.back(); setFace('smug'); $('paper').className = 'back'; }
+    add('span', r.why);
+  } else {
+    if (line < 0) { seal('承認', 'up'); SE.stamp(); } SE.bad(); setFace(line < 0 ? 'surprise' : 'trouble');
+    add('em', r.why); if (r.after) { say.append(document.createElement('br')); add('span', r.after); } add('i', 'タップで次へ');
+  }
+  $('stamp').hidden = true; say.hidden = false; lock = now + 450; timer = r.ok ? now + (line < 0 ? 900 : 1500) : 0;
+}
+function next() { now = performance.now(); if (!g || g.state !== 'result' || now < lock) return; timer = 0; g.next(); if (g.state === 'over') finish(); else { show(); lock = now + 220; } }
+function start() { now = performance.now(); audio(); g = new Game(); $('title').hidden = true; $('end').hidden = true; show(); lock = now + 250; }
+let sum = null;
+function finish() {
+  sum = g.summary(); const R = $('res'); R.innerHTML = ''; const add = (cls, t) => { const e = document.createElement('div'); e.className = cls; e.textContent = t; R.append(e); return e; };
+  add('rk', sum.rank); add('nt', sum.note); let best = 0; try { best = +localStorage.getItem('pon_best') || 0; if (sum.ok > best) localStorage.setItem('pon_best', sum.ok); } catch (e) {}
+  add('ct', `${sum.total}枚中 ${sum.ok}枚 正解・${sum.sec}秒`); if (best && sum.ok > best) add('nt', '自己ベストです！');
+  const w = add('ws', ''), sm = document.createElement('small'); sm.textContent = 'いちばんのしくじり'; w.append(sm, document.createTextNode(sum.worst ? sum.worst.s : 'なし。どや、の日です。'));
+  if (sum.worst) { const a = document.createElement('small'); a.textContent = sum.worst.after; w.append(a); }
+  $('txt').hidden = true; $('end').hidden = false; $('end').scrollTop = 0; $('copy').textContent = '結果の文をコピー'; sum.out ? SE.out() : SE.end();
+}
+const endFace = () => !sum ? 'normal' : sum.out ? 'sad' : sum.ok === 12 ? 'joy' : sum.ok >= 7 ? 'smug' : 'trouble';
+
+// ---- 共有 ----
+function card() {
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const c = cv.getContext('2d'), F = '"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  const T = (t, y, z, col) => { c.font = `800 ${z}px ${F}`; while (c.measureText(t).width > 920) c.font = `800 ${--z}px ${F}`; c.fillStyle = col; c.textAlign = 'center'; c.fillText(t, 540, y); };
+  c.fillStyle = '#ffe3d6'; c.fillRect(0, 0, 1080, 1350); T('判野ぽんの「承認、ぽん！」', 92, 54, '#b92b2c'); c.save(); c.translate(0, 120); ponAt(c, 540, 560, 1, endFace(), sum.ok === 12 ? pose.guts : {}, 292); c.restore();
+  c.fillStyle = '#fffcf6'; c.strokeStyle = '#3a2740'; c.lineWidth = 8; c.beginPath(); c.rect(60, 680, 960, 600); c.fill(); c.stroke();
+  T('肩書き', 750, 34, '#7a5560'); T(sum.rank, 850, 92, '#b92b2c'); T(`${sum.total}枚中 ${sum.ok}枚 正解・${sum.sec}秒`, 935, 50, '#3a2740'); c.fillStyle = '#e6d6cf'; c.fillRect(110, 975, 860, 4);
+  T('いちばんのしくじり', 1040, 34, '#7a5560'); T(sum.worst ? sum.worst.s : 'なし', 1115, 60, '#3a2740'); if (sum.worst) T(sum.worst.after, 1180, 32, '#3a2740'); T('ouchicloudlab.github.io/shounin-pon', 1248, 28, '#7a5560'); return cv;
+}
+function save() { $('img').src = card().toDataURL('image/png'); $('shot').hidden = false; }
+async function copy() {
+  const t = shareText(sum, LINKS.self); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (e2) {} a.remove(); }
+  $('copy').textContent = ok ? 'コピーしました' : '下の文を長押し'; $('txt').textContent = t; $('txt').hidden = ok;
+}
+{ const L = $('links'), add = (t, u) => { if (!u) return; const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; L.append(a); L.hidden = false; }; add('判野ぽんの動画', LINKS.video); add('ほかの作品：' + LINKS.game[0], LINKS.game[1]); }
+
+$('start').onclick = start; $('again').onclick = start; $('stamp').onclick = () => answer(-1); $('say').onclick = next; $('paper').addEventListener('click', e => { if (g && g.state === 'result') next(); });
+$('save').onclick = save; $('copy').onclick = copy; $('close').onclick = () => { $('shot').hidden = true; }; $('dl').onclick = () => { const a = document.createElement('a'); a.href = $('img').src; a.download = 'shounin-pon.png'; a.click(); };
+const sndText = () => { $('snd').textContent = mute ? '音なし' : '音あり'; }; sndText(); $('snd').onclick = () => { mute = !mute; sndText(); audio(); try { localStorage.setItem('pon_mute', mute ? '1' : '0'); } catch (e) {} };
+addEventListener('keydown', e => { if (e.repeat || !$('shot').hidden || !$('end').hidden || !$('title').hidden) return; const k = '1234'.indexOf(e.key); if (g.state === 'result') { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); } } else if (k >= 0 && e.key) answer(k); else if (e.key === ' ') { e.preventDefault(); answer(-1); } });
+
+// ---- ループ（見えていない間は止まる。dt は上限つき） ----
+let prev = 0, drew = 0;
+function frame(t) {
+  const dt = Math.min(.25, (t - prev) / 1000); prev = t; now = t;
+  if (g && g.state === 'play' && $('title').hidden) { g.tick(dt); $('fill').style.width = g.will + '%'; app.classList.toggle('low', g.will < 35); if (g.state === 'over') finish(); }
+  else if (g) $('fill').style.width = g.will + '%';
+  if (timer && t >= timer) next();
+  if (t - drew > 40) { drew = t; const p = anim();
+    if (!$('title').hidden) draw($('ponT'), 'joy', { p: { ...p, ...pose.wave } });
+    else if (!$('end').hidden) draw($('ponE'), endFace(), { p: { ...p, gauge: g.will / 100, ...(sum.ok === 12 ? pose.guts : {}) } });
+    else draw($('pon'), face, { p: { ...p, gauge: g.will / 100 }, h: 530, top: 325 }); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__pon = { get g() { return g; }, show, start, answer, next, finish, shareText, card, get sum() { return sum; } };
+})();
+
+</script>
+</body>
+</html>
